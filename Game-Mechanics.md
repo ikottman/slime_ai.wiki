@@ -1,14 +1,35 @@
 # Introduction
 We made this game to allow us to write and test AI programs. Writers can use the example code to explore making their own AI. As a writer's code advances they should submit it to be tested against other AI. Eventually tournaments will be run between all submissions.
 
-The current game is still being balanced and many of the parameters will likely be changed. Changes will be made in an attempt to balance the system but not destroy certain strategies. If someone figures out a way to win no matter what through complex AI or an out of the box strategy then good for them.
+The current game is still being balanced and many of the parameters will likely be changed. Changes will be made in an attempt to balance the system but not destroy certain strategies. If someone figures out a way to win no matter what, through complex AI or an out of the box strategy then good for them.
   
 # Setup
-## Suggested IDE
-You are free to use whatever editor you want to create your AI. If you don't know where to start, we recommend [visual studio code](https://code.visualstudio.com/)
+## Website
+The game is hosted on the following site
+https://ikottman.com/apps/game/index.html
 
-## Installing python
-You must install Python 3.6 or later. See this [guide](https://docs.python-guide.org/starting/installation/) for steps.
+Tabs
+Game
+Running the game, buttons game speed
+Code
+
+## Game Configuration
+On the Game Tab, in the far left column the following settings can be changed between each match.
+
+Opponent: Select from one of the pre-defined AIs. This AI will control the blue slimes (player 2)
+Plant Configuration
+Initial plants: This will determine the number of plants to be placed before the beginning of the match. (These plants are placed randomly with a maximum of 10k attempts).
+Chance to Seed(%): Once a plant has reached max level it will have a chance each turn to randomly place a level 1 plant in one of the adjacent cells. The chance for a plant to successfully seed an empty adjacent cell is set here.
+Chance to Level(%): Each turn a plant that is lower than the maximum plant level will have a chance to level up 1 level. The percent chance for a plant to level up is set here.
+Max Level: This is the maximum level a plant can reach. Once a plant has reached its maximum level it has a chance to seed near by cells each turn. The higher the maximum level the slower the plants will spread but the stronger the plants will become.
+
+Slime Configuration
+Initial Slimes: This will determine the number of slimes to be placed before the beginning of the match on each edge of the map. (These slimes are placed randomly on one of the far sides of the map, then an opponent slime is mirrored to the other side).
+Min Level to Split: This will set the minimum level that a slime will be allowed to split. (A good AI will use this configuration setting for its split commands instead of hard coded values).
+
+Rock Configuration
+Initial Rocks: This will determine the number of rocks to be placed before the beginning of the match. (These rocks are placed randomly with a maximum of 10k attempts).
+Max HP: This will set the maximum HP of rocks. (This setting will likely be hard coded above 150 hp at some point).
 
 # Game Mechanics
 ## Setup
