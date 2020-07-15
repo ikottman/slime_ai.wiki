@@ -3,37 +3,43 @@ We made this game to allow us to write and test AI programs. Writers can use the
 
 The current game is still being balanced and many of the parameters will likely be changed. Changes will be made in an attempt to balance the system but not destroy certain strategies. If someone figures out a way to win no matter what, through complex AI or an out of the box strategy then good for them.
   
-# Setup
+# Running the Game
 ## Website
 The game is hosted on the following site
 https://ikottman.com/apps/game/index.html
 
 Tabs
 Game
-Running the game, buttons game speed
 Code
+
+# How the game is played
+This game is played in the browser and begins once the play button is hit. The game starts with a map laid out in a random process determined by the gamed configuration settings. Then each team of slimes takes alternating rounds following their teams AI. A slime can move, bite, merge, or split within given limitations. The game will run for 1000 turns or until one team loses all of its slimes. At the end of the game the team with the highest score wins.
+
+The game starts when the play button is hit, but can be paused or reset by clicking the corresponding buttons. The speed a game plays is adjusted by using the game speed slider.
 
 ## Game Configuration
 On the Game Tab, in the far left column the following settings can be changed between each match.
 
-Opponent: Select from one of the pre-defined AIs. This AI will control the blue slimes (player 2)
-Plant Configuration
-Initial plants: This will determine the number of plants to be placed before the beginning of the match. (These plants are placed randomly with a maximum of 10k attempts).
-Chance to Seed(%): Once a plant has reached max level it will have a chance each turn to randomly place a level 1 plant in one of the adjacent cells. The chance for a plant to successfully seed an empty adjacent cell is set here.
-Chance to Level(%): Each turn a plant that is lower than the maximum plant level will have a chance to level up 1 level. The percent chance for a plant to level up is set here.
-Max Level: This is the maximum level a plant can reach. Once a plant has reached its maximum level it has a chance to seed near by cells each turn. The higher the maximum level the slower the plants will spread but the stronger the plants will become.
+### Opponent
+Select from one of the pre-defined AIs. This AI will control the blue slimes (player 2)
 
-Slime Configuration
-Initial Slimes: This will determine the number of slimes to be placed before the beginning of the match on each edge of the map. (These slimes are placed randomly on one of the far sides of the map, then an opponent slime is mirrored to the other side).
-Min Level to Split: This will set the minimum level that a slime will be allowed to split. (A good AI will use this configuration setting for its split commands instead of hard coded values).
+### Plant Configuration
+* Initial plants: This will determine the number of plants to be placed before the beginning of the match. (These plants are placed randomly with a maximum of 10k attempts).
+* Chance to Seed(%): Once a plant has reached max level it will have a chance each turn to randomly place a level 1 plant in one of the adjacent cells. The chance for a plant to successfully seed an empty adjacent cell is set here.
+* Chance to Level(%): Each turn a plant that is lower than the maximum plant level will have a chance to level up 1 level. The percent chance for a plant to level up is set here.
+* Max Level: This is the maximum level a plant can reach. Once a plant has reached its maximum level it has a chance to seed near by cells each turn. The higher the maximum level the slower the plants will spread but the stronger the plants will become.
 
-Rock Configuration
-Initial Rocks: This will determine the number of rocks to be placed before the beginning of the match. (These rocks are placed randomly with a maximum of 10k attempts).
-Max HP: This will set the maximum HP of rocks. (This setting will likely be hard coded above 150 hp at some point).
+### Slime Configuration
+* Initial Slimes: This will determine the number of slimes to be placed before the beginning of the match on each edge of the map. (These slimes are placed randomly on one of the far sides of the map, then an opponent slime is mirrored to the other side).
+* Min Level to Split: This will set the minimum level that a slime will be allowed to split. (A good AI will use this configuration setting for its split commands instead of hard coded values).
+
+### Rock Configuration
+* Initial Rocks: This will determine the number of rocks to be placed before the beginning of the match. (These rocks are placed randomly with a maximum of 10k attempts).
+* Max HP: This will set the maximum HP of rocks. (This setting will likely be hard coded above 150 hp at some point).
+
+## Players Code
 
 # Game Mechanics
-## Setup
-Slime Mind is played on a map that is broken into squares with a set number of columns and rows, 30 and 15 respectively. At the start of a game plants, rocks, and slimes are put randomly on the map and mirrored across x and y so players have an even playing field.
 
 ## Turns
 Player AIs control each individual slime from their team every turn. Once a game begins each object will be given a single round per turn.
@@ -91,49 +97,37 @@ xp	level	attack	max_hp
 Every turn each slime is given a round to take a single action determined by the submitted AI. Invalid commands, errors, and AI that exceed a set timeout are ignored, skipping that slime's round. Valid commands are applied immediately, before the next slime's round begins. Note that the game state given to the AI is immutable, so changes are not reflected in the game engine.
 
 # Commands
-There are only 10 acceptable commands that a slime can accept. They are:
+There are only 4 acceptable commands that a slime can accept. They are:
 ```
-LEFT
-RIGHT
-UP
-DOWN
-BITELEFT
-BITERIGHT
-BITEUP
-BITEDOWN
+[MOVE, X, Y]
+[BITE, X, Y]
 SPLIT
 MERGE
 ```
 
-### Move Commands
-The four move commands available to slimes are:
+### Move Command
+The move command:
 ```
-LEFT
-RIGHT
-UP
-DOWN
+[MOVE, X, Y]
 ```
-Move commands attempt to move the slime in the corresponding direction (`LEFT` moves the slime to the square that has the same y value but an x value of one less etc...). If the target square is occupied by another game piece or is past the edge of the map the move will be ignored.
+Move commands attempt to move the slime to the given (X,Y) cell on the map. If the target cell is occupied by another gamepiece or if the cell is outside of the movement range of the slime then the command will fail. A slime can only move a distance of one cell in a cardinal direction (UP, DOWN, LEFT, RIGHT).
 
 ### Bite Commands
-The four bite commands available to slimes are:
+The bite command:
 ```
-BITELEFT
-BITERIGHT
-BITEUP
-BITEDOWN
+[BITE, X, Y]
 ```
-Bite commands attempt to attack nearby gamepieces in a particular direction. If there is not a valid target in the location then the slime will do nothing for its round. If there is a slime or plant object in the target location then that slime or plant will have its `current_health` reduced by the biting slimes `attack`. The biting slime will also have its `current_hp` increased by 1 and its `xp` increased by 1.
+Bite commands attempt to attack nearby gamepieces in a particular (X,Y) cell on the map. If there is not a valid gamepiece in the target cell or if the target cell is outside the slime's attack range then the slime will do nothing for its round. If there is a gamepiece in the target cell then that gamepiece will have its `current_health` reduced by the biting slime's `attack`. If the biting slime attacks an enemy slime or plant the attacking slime will also have its `current_hp` increased by 1 and its `xp` increased by 1.
 
 ### Split Command
-The only split command available to slimes is:
+The split command available to slimes is:
 ```
 SPLIT
 ```
-To split a slime must be at least level 4. Splitting creates a new level 1 slime in any empty adjacent square. This divides the `xp` of the splitting slime by 4 (rounding down).
+To split a slime must be at a level higher than the "Minimum Split Level" defined in the game settings. Splitting creates a new level slime in a random empty adjacent square. The `xp` of the splitting slime is divided by 4 (rounding down) and given to each slime.
 
 ### Merge Commands
-The only merge command available to slimes is:
+The merge command available to slimes is:
 ```
 MERGE
 ```
